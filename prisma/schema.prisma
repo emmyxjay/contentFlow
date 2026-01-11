@@ -1,0 +1,71 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Booking {
+  id                        String   @id @default(cuid())
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  // Service details
+  serviceType               String   // "standard", "deep", "move-out"
+  sqftValue                 Int      // actual square footage
+  bedrooms                  Int
+  bathrooms                 Int
+  spacesSelected            String   // JSON array of space IDs
+  addOnsSelected            String   // JSON array of add-on IDs
+  frequency                 String   // "one-time", "weekly", "biweekly", "monthly"
+
+  // Scheduling
+  scheduledDateTime         DateTime
+  estimatedDurationMinutes  Int
+
+  // Customer info
+  customerName              String
+  email                     String
+  phone                     String
+  address                   String
+  city                      String
+  state                     String
+  zipCode                   String
+  accessNotes               String?
+
+  // Pricing
+  priceTotal                Float
+  priceBreakdown            String   // JSON breakdown
+  depositAmount             Float?
+
+  // Status & Payment
+  status                    String   @default("new") // "new", "confirmed", "in-progress", "completed", "canceled"
+  paymentStatus             String   @default("pending") // "pending", "paid", "failed"
+  stripeSessionId           String?
+  paymentMethod             String?  // "stripe", "later"
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+}
+
+model PricingConfig {
+  id        String   @id @default("default")
+  updatedAt DateTime @updatedAt
+  configJson String   // JSON string containing all pricing rules
+}
+
+model Testimonial {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  customerName String
+  content      String
+  rating       Int      // 1-5
+  imageUrl     String?
+}
